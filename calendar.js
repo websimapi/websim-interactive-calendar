@@ -72,6 +72,7 @@ class Calendar {
       
       this.saveEvents();
       this.renderEvents(dateKey);
+      this.updateEventPreviews();
       
       // Clear form inputs
       titleInput.value = '';
@@ -131,6 +132,7 @@ class Calendar {
       
       this.saveEvents();
       this.renderEvents(dateKey);
+      this.updateEventPreviews();
     }
   }
 
@@ -168,12 +170,24 @@ class Calendar {
       const dayElement = this.createDayElement(day, false);
       this.calendarDays.appendChild(dayElement);
     }
+    
+    this.updateEventPreviews();
   }
 
   createDayElement(day, isCurrentMonth) {
     const dayElement = document.createElement('div');
-    dayElement.textContent = day;
     dayElement.classList.add('calendar-day');
+    
+    // Create day number element
+    const dayNumberElement = document.createElement('span');
+    dayNumberElement.textContent = day;
+    dayNumberElement.classList.add('calendar-day-number');
+    dayElement.appendChild(dayNumberElement);
+
+    // Create events preview container
+    const eventsPreviewContainer = document.createElement('div');
+    eventsPreviewContainer.classList.add('calendar-day-events');
+    dayElement.appendChild(eventsPreviewContainer);
     
     if (isCurrentMonth) {
       dayElement.classList.add('current-month');
@@ -187,6 +201,23 @@ class Calendar {
         dayElement.classList.add('today');
       }
 
+      // Add events preview
+      const dateKey = `${this.currentDate.getFullYear()}-${String(this.currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const eventsForDay = this.events[dateKey] || [];
+      
+      // Limit to 2 event previews
+      eventsForDay.slice(0, 2).forEach(event => {
+        const eventPreview = document.createElement('div');
+        eventPreview.classList.add('event-preview');
+        
+        eventPreview.innerHTML = `
+          ${event.time ? `<span class="event-preview-time">${event.time}</span>` : ''}
+          <span class="event-preview-title">${event.title}</span>
+        `;
+        
+        eventsPreviewContainer.appendChild(eventPreview);
+      });
+
       // Add click event to show modal
       dayElement.addEventListener('click', () => this.openDateModal(day));
     } else {
@@ -194,6 +225,37 @@ class Calendar {
     }
     
     return dayElement;
+  }
+
+  updateEventPreviews() {
+    const dayElements = document.querySelectorAll('.calendar-day.current-month');
+    
+    dayElements.forEach(dayElement => {
+      const day = parseInt(dayElement.querySelector('.calendar-day-number').textContent);
+      const eventsPreviewContainer = dayElement.querySelector('.calendar-day-events');
+      eventsPreviewContainer.innerHTML = ''; // Clear existing previews
+      
+      const dateKey = `${this.currentDate.getFullYear()}-${String(this.currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const eventsForDay = this.events[dateKey] || [];
+      
+      // Limit to 2 event previews
+      eventsForDay.slice(0, 2).forEach(event => {
+        const eventPreview = document.createElement('div');
+        eventPreview.classList.add('event-preview');
+        
+        eventPreview.innerHTML = `
+          ${event.time ? `<span class="event-preview-time">${event.time}</span>` : ''}
+          <span class="event-preview-title">${event.title}</span>
+        `;
+        
+        eventsPreviewContainer.appendChild(eventPreview);
+      });
+    });
+  }
+
+  handleAddEvent() {
+    // Placeholder for future event addition functionality
+    alert('Add Event functionality coming soon!');
   }
 
   openDateModal(day) {
@@ -224,11 +286,6 @@ class Calendar {
     // Remove modal-open class from calendar container
     this.calendarContainer.classList.remove('modal-open');
     this.dateModal.style.display = 'none';
-  }
-
-  handleAddEvent() {
-    // Placeholder for future event addition functionality
-    alert('Add Event functionality coming soon!');
   }
 }
 
