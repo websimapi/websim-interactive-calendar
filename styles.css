@@ -73,7 +73,7 @@ body {
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.3s;
-  font-size: calc(0.5vmin + 3px); 
+  font-size: calc(0.7vmin + 4px);  
   aspect-ratio: 1 / 1; 
   text-align: left;
 }
