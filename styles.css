@@ -159,3 +159,25 @@ body {
     width: 100%;
   }
 }
+
+@media (min-width: 768px) {
+  .calendar-container.modal-open {
+    transform: translateX(-10%);
+    transition: transform 0.3s ease-out;
+  }
+
+  .date-modal {
+    width: 35%;
+    right: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .calendar-container.modal-open {
+    transform: translateX(-15%);
+  }
+
+  .date-modal {
+    width: 25%;
+  }
+}

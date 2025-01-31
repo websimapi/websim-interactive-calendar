@@ -6,9 +6,13 @@ class Calendar {
     this.dateModal = document.getElementById('dateModal');
     this.modalDateTitle = document.getElementById('modalDateTitle');
     this.modalDateContent = document.getElementById('modalDateContent');
+    this.calendarContainer = document.querySelector('.calendar-container');
     
     this.initEventListeners();
     this.renderCalendar();
+
+    // Add event listener for add event button
+    document.getElementById('addEventBtn').addEventListener('click', () => this.handleAddEvent());
   }
 
   initEventListeners() {
@@ -93,6 +97,9 @@ class Calendar {
       day
     );
 
+    // Add modal-open class to calendar container
+    this.calendarContainer.classList.add('modal-open');
+
     this.modalDateTitle.textContent = fullDate.toLocaleDateString('en-US', {
       weekday: 'long', 
       year: 'numeric', 
@@ -109,7 +116,14 @@ class Calendar {
   }
 
   closeDateModal() {
+    // Remove modal-open class from calendar container
+    this.calendarContainer.classList.remove('modal-open');
     this.dateModal.style.display = 'none';
+  }
+
+  handleAddEvent() {
+    // Placeholder for future event addition functionality
+    alert('Add Event functionality coming soon!');
   }
 }
 
