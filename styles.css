@@ -73,7 +73,7 @@ body {
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.3s;
-  font-size: calc(0.75vmin + 4px); 
+  font-size: calc(0.5vmin + 3px); 
   aspect-ratio: 1 / 1; 
   text-align: left;
 }
@@ -96,6 +96,49 @@ body {
   font-weight: bold;
 }
 
+.date-modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  right: 0;
+  top: 0;
+  width: 30%;
+  height: 100%;
+  background-color: white;
+  box-shadow: -4px 0 6px rgba(0,0,0,0.1);
+  animation: slideInRight 0.3s ease-out;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.date-modal-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.close-modal {
+  align-self: flex-end;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #888;
+}
+
+.modal-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+}
+
 @media (max-width: 600px) {
   .calendar-container {
     width: 98vw;
@@ -110,5 +153,9 @@ body {
   .calendar-day {
     font-size: calc(1vmin + 3px);
     padding: 3px;
+  }
+
+  .date-modal {
+    width: 100%;
   }
 }

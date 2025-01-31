@@ -3,6 +3,9 @@ class Calendar {
     this.currentDate = new Date();
     this.monthDisplay = document.getElementById('monthDisplay');
     this.calendarDays = document.getElementById('calendarDays');
+    this.dateModal = document.getElementById('dateModal');
+    this.modalDateTitle = document.getElementById('modalDateTitle');
+    this.modalDateContent = document.getElementById('modalDateContent');
     
     this.initEventListeners();
     this.renderCalendar();
@@ -11,6 +14,14 @@ class Calendar {
   initEventListeners() {
     document.getElementById('prevMonth').addEventListener('click', () => this.changeMonth(-1));
     document.getElementById('nextMonth').addEventListener('click', () => this.changeMonth(1));
+    
+    // Close modal event listeners
+    document.querySelector('.close-modal').addEventListener('click', () => this.closeDateModal());
+    this.dateModal.addEventListener('click', (e) => {
+      if (e.target === this.dateModal) {
+        this.closeDateModal();
+      }
+    });
   }
 
   changeMonth(delta) {
@@ -65,11 +76,40 @@ class Calendar {
       ) {
         dayElement.classList.add('today');
       }
+
+      // Add click event to show modal
+      dayElement.addEventListener('click', () => this.openDateModal(day));
     } else {
       dayElement.classList.add('other-month');
     }
     
     return dayElement;
+  }
+
+  openDateModal(day) {
+    const fullDate = new Date(
+      this.currentDate.getFullYear(), 
+      this.currentDate.getMonth(), 
+      day
+    );
+
+    this.modalDateTitle.textContent = fullDate.toLocaleDateString('en-US', {
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric'
+    });
+
+    // Reset modal content
+    this.modalDateContent.innerHTML = `
+      <p>No events or details for this date.</p>
+    `;
+
+    this.dateModal.style.display = 'block';
+  }
+
+  closeDateModal() {
+    this.dateModal.style.display = 'none';
   }
 }
 
