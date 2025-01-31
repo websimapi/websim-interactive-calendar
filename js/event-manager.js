@@ -4,8 +4,7 @@ export class EventManager {
   }
 
   loadEvents() {
-    const storedEvents = localStorage.getItem('calendarEvents');
-    return storedEvents ? JSON.parse(storedEvents) : {};
+    return JSON.parse(localStorage.getItem('calendarEvents') || '{}');
   }
 
   saveEvents() {
@@ -13,30 +12,22 @@ export class EventManager {
   }
 
   addEvent(dateKey, eventData) {
-    if (!this.events[dateKey]) {
-      this.events[dateKey] = [];
-    }
-    
-    const event = {
-      id: Date.now(),
-      ...eventData
-    };
-    
+    this.events[dateKey] = this.events[dateKey] || [];
+    const event = { id: Date.now(), ...eventData };
     this.events[dateKey].push(event);
     this.saveEvents();
     return event;
   }
 
   deleteEvent(dateKey, eventId) {
-    if (this.events[dateKey]) {
-      this.events[dateKey] = this.events[dateKey].filter(event => event.id !== eventId);
-      
-      if (this.events[dateKey].length === 0) {
-        delete this.events[dateKey];
-      }
-      
-      this.saveEvents();
+    this.events[dateKey] = this.events[dateKey]
+      .filter(event => event.id !== eventId);
+    
+    if (this.events[dateKey] && this.events[dateKey].length === 0) {
+      delete this.events[dateKey];
     }
+    
+    this.saveEvents();
   }
 
   getEventsForDate(dateKey) {

@@ -3,6 +3,12 @@ import { CalendarRenderer } from './calendar-renderer.js';
 
 class Calendar {
   constructor() {
+    this.setupComponents();
+    this.initEventListeners();
+    this.renderer.renderCalendar();
+  }
+
+  setupComponents() {
     this.eventManager = new EventManager();
     this.renderer = new CalendarRenderer(this.eventManager);
     
@@ -15,9 +21,6 @@ class Calendar {
     this.eventForm = document.getElementById('eventForm');
     this.eventsList = document.getElementById('eventsList');
     this.currentSelectedDate = null;
-    
-    this.initEventListeners();
-    this.renderer.renderCalendar();
   }
 
   initEventListeners() {
@@ -26,15 +29,12 @@ class Calendar {
     
     document.querySelector('.close-modal').addEventListener('click', () => this.closeDateModal());
     this.dateModal.addEventListener('click', (e) => {
-      if (e.target === this.dateModal) {
-        this.closeDateModal();
-      }
+      if (e.target === this.dateModal) this.closeDateModal();
     });
 
     this.eventForm.addEventListener('submit', (e) => this.handleEventSubmit(e));
     document.getElementById('addEventBtn').addEventListener('click', () => this.openAddEventModal());
     
-    // Add click event listeners to calendar days
     this.calendarDays.addEventListener('click', (e) => {
       const dayElement = e.target.closest('.calendar-day.current-month');
       if (dayElement) {
@@ -58,16 +58,11 @@ class Calendar {
     if (title) {
       const dateKey = this.currentSelectedDate.toISOString().split('T')[0];
       
-      this.eventManager.addEvent(dateKey, {
-        title,
-        description,
-        time
-      });
+      this.eventManager.addEvent(dateKey, { title, description, time });
       
       this.renderEvents(dateKey);
       this.renderer.updateEventPreviews();
       
-      // Clear form inputs
       titleInput.value = '';
       descriptionInput.value = '';
       timeInput.value = '';
@@ -80,26 +75,35 @@ class Calendar {
     this.eventsList.innerHTML = '';
     
     eventsForDate.forEach(event => {
-      const eventItem = document.createElement('div');
-      eventItem.classList.add('event-list-item');
-      
-      const formattedTime = this.eventManager.convertTo12HourFormat(event.time);
-      
-      eventItem.innerHTML = `
-        <div>
-          <strong>${event.title}</strong>
-          ${event.description ? `<p>${event.description}</p>` : ''}
-          ${event.time ? `<span class="event-time">${formattedTime}</span>` : ''}
-        </div>
-        <button class="event-delete" data-id="${event.id}">&times;</button>
-      `;
-      
-      const deleteBtn = eventItem.querySelector('.event-delete');
-      deleteBtn.addEventListener('click', () => this.deleteEvent(dateKey, event.id));
-      
+      const eventItem = this.createEventListItem(event, dateKey);
       this.eventsList.appendChild(eventItem);
     });
 
+    this.sortEventsByTime();
+  }
+
+  createEventListItem(event, dateKey) {
+    const eventItem = document.createElement('div');
+    eventItem.classList.add('event-list-item');
+    
+    const formattedTime = this.eventManager.convertTo12HourFormat(event.time);
+    
+    eventItem.innerHTML = `
+      <div>
+        <strong>${event.title}</strong>
+        ${event.description ? `<p>${event.description}</p>` : ''}
+        ${event.time ? `<span class="event-time">${formattedTime}</span>` : ''}
+      </div>
+      <button class="event-delete" data-id="${event.id}">&times;</button>
+    `;
+    
+    const deleteBtn = eventItem.querySelector('.event-delete');
+    deleteBtn.addEventListener('click', () => this.deleteEvent(dateKey, event.id));
+    
+    return eventItem;
+  }
+
+  sortEventsByTime() {
     const eventItems = Array.from(this.eventsList.children);
     eventItems.sort((a, b) => {
       const timeA = a.querySelector('.event-time')?.textContent;
@@ -127,10 +131,7 @@ class Calendar {
     this.calendarContainer.classList.add('modal-open');
 
     this.modalDateTitle.textContent = this.currentSelectedDate.toLocaleDateString('en-US', {
-      weekday: 'long', 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric'
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
 
     const dateKey = this.currentSelectedDate.toISOString().split('T')[0];
@@ -145,8 +146,6 @@ class Calendar {
   }
 
   openAddEventModal() {
-    // Open the event form in the modal
-    // Note: This method can be expanded to add specific functionality for adding events
     alert('Add Event functionality coming soon!');
   }
 }
