@@ -30,7 +30,12 @@
       <span class="close-modal">&times;</span>
       <h3 id="modalDateTitle">Date Details</h3>
       <div id="modalDateContent">
-        <p>No events or details for this date.</p>
+        <div id="eventsList"></div>
+        <form id="eventForm" class="event-form">
+          <input type="text" id="eventTitle" placeholder="Event Title" required>
+          <textarea id="eventDescription" placeholder="Event Description"></textarea>
+          <button type="submit">Add Event</button>
+        </form>
       </div>
       <div class="modal-actions">
         <button id="addEventBtn">Add Event</button>

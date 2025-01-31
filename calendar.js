@@ -7,12 +7,14 @@ class Calendar {
     this.modalDateTitle = document.getElementById('modalDateTitle');
     this.modalDateContent = document.getElementById('modalDateContent');
     this.calendarContainer = document.querySelector('.calendar-container');
+    this.eventForm = document.getElementById('eventForm');
+    this.eventsList = document.getElementById('eventsList');
+    
+    this.events = this.loadEvents();
+    this.currentSelectedDate = null;
     
     this.initEventListeners();
     this.renderCalendar();
-
-    // Add event listener for add event button
-    document.getElementById('addEventBtn').addEventListener('click', () => this.handleAddEvent());
   }
 
   initEventListeners() {
@@ -26,6 +28,93 @@ class Calendar {
         this.closeDateModal();
       }
     });
+
+    // Event form submission
+    this.eventForm.addEventListener('submit', (e) => this.handleEventSubmit(e));
+
+    // Add event listener for add event button
+    document.getElementById('addEventBtn').addEventListener('click', () => this.handleAddEvent());
+  }
+
+  loadEvents() {
+    const storedEvents = localStorage.getItem('calendarEvents');
+    return storedEvents ? JSON.parse(storedEvents) : {};
+  }
+
+  saveEvents() {
+    localStorage.setItem('calendarEvents', JSON.stringify(this.events));
+  }
+
+  handleEventSubmit(e) {
+    e.preventDefault();
+    
+    const titleInput = document.getElementById('eventTitle');
+    const descriptionInput = document.getElementById('eventDescription');
+    
+    const title = titleInput.value.trim();
+    const description = descriptionInput.value.trim();
+    
+    if (title) {
+      const dateKey = this.currentSelectedDate.toISOString().split('T')[0];
+      
+      if (!this.events[dateKey]) {
+        this.events[dateKey] = [];
+      }
+      
+      this.events[dateKey].push({
+        id: Date.now(),
+        title,
+        description
+      });
+      
+      this.saveEvents();
+      this.renderEvents(dateKey);
+      
+      // Clear form inputs
+      titleInput.value = '';
+      descriptionInput.value = '';
+    }
+  }
+
+  renderEvents(dateKey) {
+    const eventsForDate = this.events[dateKey] || [];
+    
+    // Clear existing events
+    this.eventsList.innerHTML = '';
+    
+    // Render events
+    eventsForDate.forEach(event => {
+      const eventItem = document.createElement('div');
+      eventItem.classList.add('event-list-item');
+      
+      eventItem.innerHTML = `
+        <div>
+          <strong>${event.title}</strong>
+          ${event.description ? `<p>${event.description}</p>` : ''}
+        </div>
+        <button class="event-delete" data-id="${event.id}">&times;</button>
+      `;
+      
+      // Add delete event listener
+      const deleteBtn = eventItem.querySelector('.event-delete');
+      deleteBtn.addEventListener('click', () => this.deleteEvent(dateKey, event.id));
+      
+      this.eventsList.appendChild(eventItem);
+    });
+  }
+
+  deleteEvent(dateKey, eventId) {
+    if (this.events[dateKey]) {
+      this.events[dateKey] = this.events[dateKey].filter(event => event.id !== eventId);
+      
+      // Remove the date key if no events remain
+      if (this.events[dateKey].length === 0) {
+        delete this.events[dateKey];
+      }
+      
+      this.saveEvents();
+      this.renderEvents(dateKey);
+    }
   }
 
   changeMonth(delta) {
@@ -91,7 +180,7 @@ class Calendar {
   }
 
   openDateModal(day) {
-    const fullDate = new Date(
+    this.currentSelectedDate = new Date(
       this.currentDate.getFullYear(), 
       this.currentDate.getMonth(), 
       day
@@ -100,17 +189,16 @@ class Calendar {
     // Add modal-open class to calendar container
     this.calendarContainer.classList.add('modal-open');
 
-    this.modalDateTitle.textContent = fullDate.toLocaleDateString('en-US', {
+    this.modalDateTitle.textContent = this.currentSelectedDate.toLocaleDateString('en-US', {
       weekday: 'long', 
       year: 'numeric', 
       month: 'long', 
       day: 'numeric'
     });
 
-    // Reset modal content
-    this.modalDateContent.innerHTML = `
-      <p>No events or details for this date.</p>
-    `;
+    // Render events for this date
+    const dateKey = this.currentSelectedDate.toISOString().split('T')[0];
+    this.renderEvents(dateKey);
 
     this.dateModal.style.display = 'block';
   }
