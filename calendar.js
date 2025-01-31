@@ -50,9 +50,11 @@ class Calendar {
     
     const titleInput = document.getElementById('eventTitle');
     const descriptionInput = document.getElementById('eventDescription');
+    const timeInput = document.getElementById('eventTime');
     
     const title = titleInput.value.trim();
     const description = descriptionInput.value.trim();
+    const time = timeInput.value;
     
     if (title) {
       const dateKey = this.currentSelectedDate.toISOString().split('T')[0];
@@ -64,7 +66,8 @@ class Calendar {
       this.events[dateKey].push({
         id: Date.now(),
         title,
-        description
+        description,
+        time
       });
       
       this.saveEvents();
@@ -73,6 +76,7 @@ class Calendar {
       // Clear form inputs
       titleInput.value = '';
       descriptionInput.value = '';
+      timeInput.value = '';
     }
   }
 
@@ -91,6 +95,7 @@ class Calendar {
         <div>
           <strong>${event.title}</strong>
           ${event.description ? `<p>${event.description}</p>` : ''}
+          ${event.time ? `<span class="event-time">${event.time}</span>` : ''}
         </div>
         <button class="event-delete" data-id="${event.id}">&times;</button>
       `;
@@ -101,6 +106,18 @@ class Calendar {
       
       this.eventsList.appendChild(eventItem);
     });
+
+    // Sort events by time if time is available
+    const eventItems = Array.from(this.eventsList.children);
+    eventItems.sort((a, b) => {
+      const timeA = a.querySelector('.event-time')?.textContent;
+      const timeB = b.querySelector('.event-time')?.textContent;
+      return timeA && timeB ? timeA.localeCompare(timeB) : 0;
+    });
+
+    // Clear and re-append sorted events
+    this.eventsList.innerHTML = '';
+    eventItems.forEach(item => this.eventsList.appendChild(item));
   }
 
   deleteEvent(dateKey, eventId) {
