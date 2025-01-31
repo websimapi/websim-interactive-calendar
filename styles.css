@@ -7,17 +7,17 @@ body {
   margin: 0;
   padding: 0;
   background-color: #f4f4f4;
+  overflow: hidden;
 }
 
 .calendar-container {
   background-color: white;
   border-radius: 10px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 90%; 
-  max-width: 800px; 
-  min-width: 300px; 
-  height: 90vh; 
-  max-height: 900px;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
   padding: 3%; 
   box-sizing: border-box;
   display: flex;
@@ -61,7 +61,7 @@ body {
   gap: 0.5%;
   text-align: center;
   flex-grow: 1;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .calendar-day {
@@ -72,7 +72,7 @@ body {
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.3s;
-  font-size: calc(0.8vw + 10px); 
+  font-size: calc(1.5vmin + 8px); 
   aspect-ratio: 1 / 1; 
 }
 
@@ -96,7 +96,6 @@ body {
 
 @media (max-width: 600px) {
   .calendar-container {
-    width: 95%;
     padding: 4%;
   }
 
@@ -105,13 +104,6 @@ body {
   }
 
   .calendar-day {
-    font-size: calc(1vw + 8px);
-  }
-}
-
-@media (max-height: 500px) {
-  .calendar-container {
-    width: 95%;
-    height: 95vh;
+    font-size: calc(2vmin + 6px);
   }
 }
