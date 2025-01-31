@@ -51,10 +51,11 @@ class Calendar {
     const titleInput = document.getElementById('eventTitle');
     const descriptionInput = document.getElementById('eventDescription');
     const timeInput = document.getElementById('eventTime');
+    const amPmInput = document.getElementById('eventTimeAmPm');
     
     const title = titleInput.value.trim();
     const description = descriptionInput.value.trim();
-    const time = timeInput.value;
+    const time = this.convertTo12HourFormat(timeInput.value, amPmInput.value);
     
     if (title) {
       const dateKey = this.currentSelectedDate.toISOString().split('T')[0];
@@ -78,7 +79,23 @@ class Calendar {
       titleInput.value = '';
       descriptionInput.value = '';
       timeInput.value = '';
+      amPmInput.value = 'AM';
     }
+  }
+
+  convertTo12HourFormat(time, amPm) {
+    if (!time) return '';
+    
+    let [hours, minutes] = time.split(':');
+    hours = parseInt(hours);
+    
+    if (amPm === 'PM' && hours !== 12) {
+      hours += 12;
+    } else if (amPm === 'AM' && hours === 12) {
+      hours = 0;
+    }
+    
+    return `${hours % 12 || 12}:${minutes} ${amPm}`;
   }
 
   renderEvents(dateKey) {
@@ -113,12 +130,28 @@ class Calendar {
     eventItems.sort((a, b) => {
       const timeA = a.querySelector('.event-time')?.textContent;
       const timeB = b.querySelector('.event-time')?.textContent;
-      return timeA && timeB ? timeA.localeCompare(timeB) : 0;
+      return timeA && timeB ? this.compareTime(timeA, timeB) : 0;
     });
 
     // Clear and re-append sorted events
     this.eventsList.innerHTML = '';
     eventItems.forEach(item => this.eventsList.appendChild(item));
+  }
+
+  compareTime(timeA, timeB) {
+    const parseTime = (time) => {
+      const [timeStr, amPm] = time.split(' ');
+      let [hours, minutes] = timeStr.split(':');
+      hours = parseInt(hours);
+      minutes = parseInt(minutes);
+      
+      if (amPm === 'PM' && hours !== 12) hours += 12;
+      if (amPm === 'AM' && hours === 12) hours = 0;
+      
+      return hours * 60 + minutes;
+    };
+
+    return parseTime(timeA) - parseTime(timeB);
   }
 
   deleteEvent(dateKey, eventId) {
@@ -206,7 +239,7 @@ class Calendar {
       const eventsForDay = this.events[dateKey] || [];
       
       // Limit to 2 event previews
-      eventsForDay.slice(0, 2).forEach(event => {
+      const eventPreviews = eventsForDay.slice(0, 2).map(event => {
         const eventPreview = document.createElement('div');
         eventPreview.classList.add('event-preview');
         
@@ -215,8 +248,10 @@ class Calendar {
           <span class="event-preview-title">${event.title}</span>
         `;
         
-        eventsPreviewContainer.appendChild(eventPreview);
+        return eventPreview;
       });
+      
+      eventPreviews.forEach(preview => eventsPreviewContainer.appendChild(preview));
 
       // Add click event to show modal
       dayElement.addEventListener('click', () => this.openDateModal(day));
@@ -239,7 +274,7 @@ class Calendar {
       const eventsForDay = this.events[dateKey] || [];
       
       // Limit to 2 event previews
-      eventsForDay.slice(0, 2).forEach(event => {
+      const eventPreviews = eventsForDay.slice(0, 2).map(event => {
         const eventPreview = document.createElement('div');
         eventPreview.classList.add('event-preview');
         
@@ -248,8 +283,10 @@ class Calendar {
           <span class="event-preview-title">${event.title}</span>
         `;
         
-        eventsPreviewContainer.appendChild(eventPreview);
+        return eventPreview;
       });
+      
+      eventPreviews.forEach(preview => eventsPreviewContainer.appendChild(preview));
     });
   }
 
