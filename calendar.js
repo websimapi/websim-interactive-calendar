@@ -51,11 +51,10 @@ class Calendar {
     const titleInput = document.getElementById('eventTitle');
     const descriptionInput = document.getElementById('eventDescription');
     const timeInput = document.getElementById('eventTime');
-    const amPmInput = document.getElementById('eventTimeAmPm');
     
     const title = titleInput.value.trim();
     const description = descriptionInput.value.trim();
-    const time = this.convertTo12HourFormat(timeInput.value, amPmInput.value);
+    const time = timeInput.value;
     
     if (title) {
       const dateKey = this.currentSelectedDate.toISOString().split('T')[0];
@@ -79,23 +78,7 @@ class Calendar {
       titleInput.value = '';
       descriptionInput.value = '';
       timeInput.value = '';
-      amPmInput.value = 'AM';
     }
-  }
-
-  convertTo12HourFormat(time, amPm) {
-    if (!time) return '';
-    
-    let [hours, minutes] = time.split(':');
-    hours = parseInt(hours);
-    
-    if (amPm === 'PM' && hours !== 12) {
-      hours += 12;
-    } else if (amPm === 'AM' && hours === 12) {
-      hours = 0;
-    }
-    
-    return `${hours % 12 || 12}:${minutes} ${amPm}`;
   }
 
   renderEvents(dateKey) {
@@ -109,11 +92,14 @@ class Calendar {
       const eventItem = document.createElement('div');
       eventItem.classList.add('event-list-item');
       
+      // Convert 24-hour time to 12-hour format
+      const formattedTime = this.convertTo12HourFormat(event.time);
+      
       eventItem.innerHTML = `
         <div>
           <strong>${event.title}</strong>
           ${event.description ? `<p>${event.description}</p>` : ''}
-          ${event.time ? `<span class="event-time">${event.time}</span>` : ''}
+          ${event.time ? `<span class="event-time">${formattedTime}</span>` : ''}
         </div>
         <button class="event-delete" data-id="${event.id}">&times;</button>
       `;
@@ -130,28 +116,12 @@ class Calendar {
     eventItems.sort((a, b) => {
       const timeA = a.querySelector('.event-time')?.textContent;
       const timeB = b.querySelector('.event-time')?.textContent;
-      return timeA && timeB ? this.compareTime(timeA, timeB) : 0;
+      return timeA && timeB ? this.compareTimeStrings(timeA, timeB) : 0;
     });
 
     // Clear and re-append sorted events
     this.eventsList.innerHTML = '';
     eventItems.forEach(item => this.eventsList.appendChild(item));
-  }
-
-  compareTime(timeA, timeB) {
-    const parseTime = (time) => {
-      const [timeStr, amPm] = time.split(' ');
-      let [hours, minutes] = timeStr.split(':');
-      hours = parseInt(hours);
-      minutes = parseInt(minutes);
-      
-      if (amPm === 'PM' && hours !== 12) hours += 12;
-      if (amPm === 'AM' && hours === 12) hours = 0;
-      
-      return hours * 60 + minutes;
-    };
-
-    return parseTime(timeA) - parseTime(timeB);
   }
 
   deleteEvent(dateKey, eventId) {
@@ -239,19 +209,19 @@ class Calendar {
       const eventsForDay = this.events[dateKey] || [];
       
       // Limit to 2 event previews
-      const eventPreviews = eventsForDay.slice(0, 2).map(event => {
+      eventsForDay.slice(0, 2).forEach(event => {
         const eventPreview = document.createElement('div');
         eventPreview.classList.add('event-preview');
         
+        const formattedTime = this.convertTo12HourFormat(event.time);
+        
         eventPreview.innerHTML = `
-          ${event.time ? `<span class="event-preview-time">${event.time}</span>` : ''}
+          ${event.time ? `<span class="event-preview-time">${formattedTime}</span>` : ''}
           <span class="event-preview-title">${event.title}</span>
         `;
         
-        return eventPreview;
+        eventsPreviewContainer.appendChild(eventPreview);
       });
-      
-      eventPreviews.forEach(preview => eventsPreviewContainer.appendChild(preview));
 
       // Add click event to show modal
       dayElement.addEventListener('click', () => this.openDateModal(day));
@@ -274,19 +244,19 @@ class Calendar {
       const eventsForDay = this.events[dateKey] || [];
       
       // Limit to 2 event previews
-      const eventPreviews = eventsForDay.slice(0, 2).map(event => {
+      eventsForDay.slice(0, 2).forEach(event => {
         const eventPreview = document.createElement('div');
         eventPreview.classList.add('event-preview');
         
+        const formattedTime = this.convertTo12HourFormat(event.time);
+        
         eventPreview.innerHTML = `
-          ${event.time ? `<span class="event-preview-time">${event.time}</span>` : ''}
+          ${event.time ? `<span class="event-preview-time">${formattedTime}</span>` : ''}
           <span class="event-preview-title">${event.title}</span>
         `;
         
-        return eventPreview;
+        eventsPreviewContainer.appendChild(eventPreview);
       });
-      
-      eventPreviews.forEach(preview => eventsPreviewContainer.appendChild(preview));
     });
   }
 
@@ -323,6 +293,40 @@ class Calendar {
     // Remove modal-open class from calendar container
     this.calendarContainer.classList.remove('modal-open');
     this.dateModal.style.display = 'none';
+  }
+
+  // Helper method to convert 24-hour time to 12-hour format
+  convertTo12HourFormat(time) {
+    if (!time) return '';
+    
+    const [hours, minutes] = time.split(':');
+    const hour = parseInt(hours, 10);
+    const minutePart = minutes ? `:${minutes}` : '';
+    
+    if (hour === 0) return `12${minutePart} AM`;
+    if (hour === 12) return `12${minutePart} PM`;
+    if (hour > 12) return `${hour - 12}${minutePart} PM`;
+    return `${hour}${minutePart} AM`;
+  }
+
+  // Helper method to compare time strings in 12-hour format
+  compareTimeStrings(timeA, timeB) {
+    const parseTime = (timeStr) => {
+      const match = timeStr.match(/(\d+)(?::(\d+))?\s*(AM|PM)/);
+      if (!match) return 0;
+      
+      let [, hour, minute = '00', period] = match;
+      hour = parseInt(hour, 10);
+      minute = parseInt(minute, 10);
+      
+      // Convert to 24-hour format for comparison
+      if (period === 'PM' && hour !== 12) hour += 12;
+      if (period === 'AM' && hour === 12) hour = 0;
+      
+      return hour * 60 + minute;
+    };
+    
+    return parseTime(timeA) - parseTime(timeB);
   }
 }
 
