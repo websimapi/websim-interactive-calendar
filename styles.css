@@ -67,14 +67,15 @@ body {
 
 .calendar-day {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 5px;
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.3s;
-  font-size: calc(1.5vmin + 8px); 
+  font-size: calc(0.75vmin + 4px); 
   aspect-ratio: 1 / 1; 
+  text-align: left;
 }
 
 .calendar-day:hover {
@@ -107,6 +108,7 @@ body {
   }
 
   .calendar-day {
-    font-size: calc(2vmin + 6px);
+    font-size: calc(1vmin + 3px);
+    padding: 3px;
   }
 }
